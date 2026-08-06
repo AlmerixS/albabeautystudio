@@ -1,0 +1,65 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+
+
+body{
+    background:#f8f9fa;
+}
+
+
+#sidebar{
+
+    width:260px;
+    min-height:100vh;
+    background:#212529;
+    color:white;
+
+    transition:.3s;
+
+}
+
+
+
+#sidebar.hide{
+
+    margin-left:-260px;
+
+}
+
+
+
+#sidebar a{
+
+    color:white;
+    text-decoration:none;
+
+    display:block;
+
+    padding:15px 25px;
+
+}
+
+
+
+#sidebar a:hover{
+
+    background:#343a40;
+
+}
+
+
+
+.sidebar-header{
+
+    padding:25px;
+    text-align:center;
+
+}
+
+
+
+#content{
+
+    transition:.3s;
+
+}
