@@ -1,251 +1,114 @@
 @extends('layouts.app')
 
+@section('title', 'Nuevo viaje de compra')
 
 @section('content')
 
-@if ($errors->any())
-    <div class="alert alert-danger">
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+<style>
+    .compra-hero {
+        background: linear-gradient(135deg, #eef6ff, #ffffff);
+        border: 0;
+        border-radius: 20px;
+    }
 
-<div class="container py-4">
+    .compra-icono {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: #dbeafe;
+        color: #0d6efd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.45rem;
+    }
 
-    <div class="card shadow">
+    .compra-card {
+        border: 0;
+        border-radius: 18px;
+    }
 
-        <div class="card-header">
-            <h4 class="mb-0">
-                Nuevo Viaje de Compra
-            </h4>
+</style>
+
+<style>
+    /* ===== Modo oscuro ===== */
+    /* Versión oscura de los colores de arriba (tema en data-bs-theme) */
+
+    [data-bs-theme="dark"] .compra-hero {
+        background: linear-gradient(135deg, #212a34, #211f24);
+    }
+
+    [data-bs-theme="dark"] .compra-icono {
+        background: #212934;
+        color: #79a8ec;
+    }
+</style>
+
+<div class="container my-4">
+
+    {{-- Encabezado --}}
+    <div class="card compra-hero shadow-sm mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center">
+                <span class="compra-icono me-3">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </span>
+
+                <div>
+                    <h2 class="mb-1">Nuevo viaje de compra</h2>
+                    <p class="text-muted mb-0">
+                        Registra el viaje y luego agrega los productos que compraste.
+                    </p>
+                </div>
+            </div>
         </div>
+    </div>
 
+    {{-- Errores --}}
+    @if ($errors->any())
+        <div class="alert alert-danger border-0 shadow-sm">
+            <div class="d-flex gap-2">
+                <i class="fa-solid fa-circle-exclamation fs-5"></i>
 
-        <div class="card-body">
+                <div>
+                    <strong>Revisa los siguientes campos:</strong>
 
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <div class="card compra-card shadow-sm">
+        <div class="card-body p-3 p-md-4">
 
             <form action="{{ route('compras.store') }}" method="POST">
-
                 @csrf
 
+                @include('compras._formulario', ['valores' => $parametros])
 
-                <div class="row">
-
-
-                    {{-- Nombre del viaje --}}
-                    <div class="col-md-6 mb-3">
-
-                        <label class="form-label">
-                            Nombre del viaje
-                        </label>
-
-                        <input 
-                            type="text"
-                            name="nombre"
-                            class="form-control"
-                            placeholder="Ej: Miami Agosto 2026"
-                            value="{{ old('nombre') }}"
-                            required
-                        >
-
-                    </div>
-
-
-
-                    {{-- Fecha --}}
-                    <div class="col-md-6 mb-3">
-
-                        <label class="form-label">
-                            Fecha de compra
-                        </label>
-
-                        <input 
-                            type="date"
-                            name="fecha"
-                            class="form-control"
-                            value="{{ old('fecha', date('Y-m-d')) }}"
-                            required
-                        >
-
-                    </div>
-
-
-
-                    {{-- País --}}
-                    <div class="col-md-6 mb-3">
-
-                        <label class="form-label">
-                            País
-                        </label>
-
-
-                        <input 
-                            type="text"
-                            name="pais"
-                            class="form-control"
-                            value="{{ old('pais','Estados Unidos') }}"
-                        >
-
-                    </div>
-
-
-
-                    {{-- Ciudad --}}
-                    <div class="col-md-6 mb-3">
-
-                        <label class="form-label">
-                            Ciudad
-                        </label>
-
-
-                        <input 
-                            type="text"
-                            name="ciudad"
-                            class="form-control"
-                            placeholder="Ej: Miami"
-                            value="{{ old('ciudad') }}"
-                        >
-
-                    </div>
-
-
-
-                    {{-- Moneda --}}
-                    <div class="col-md-4 mb-3">
-
-                        <label class="form-label">
-                            Moneda
-                        </label>
-
-
-                        <select 
-                            name="moneda"
-                            class="form-select"
-                        >
-
-                            <option value="USD">
-                                Dólares (USD)
-                            </option>
-
-
-                            <option value="EUR">
-                                Euros (EUR)
-                            </option>
-
-
-                            <option value="HNL">
-                                Lempiras (HNL)
-                            </option>
-
-
-                        </select>
-
-
-                    </div>
-
-
-
-                    {{-- Tipo de cambio --}}
-                    <div class="col-md-4 mb-3">
-
-                        <label class="form-label">
-                            Tipo de cambio
-                        </label>
-
-
-                        <input 
-                            type="number"
-                            step="0.0001"
-                            name="tipo_cambio"
-                            class="form-control"
-                            placeholder="Ej: 26.35"
-                            value="{{ old('tipo_cambio') }}"
-                            required
-                        >
-
-
-                    </div>
-
-
-
-                    {{-- Gastos generales --}}
-                    <div class="col-md-4 mb-3">
-
-                        <label class="form-label">
-                            Porcentaje de gasto (%)
-                        </label>
-
-                        <input
-                            type="number"
-                            step="0.01"
-                            name="porcentaje_gasto"
-                            class="form-control"
-                            value="{{ old('porcentaje_gasto', 14) }}"
-                        >
-
-
-                    </div>
-
-
-
-                    {{-- Observaciones --}}
-                    <div class="col-md-12 mb-3">
-
-                        <label class="form-label">
-                            Observaciones
-                        </label>
-
-
-                        <textarea 
-                            name="observaciones"
-                            class="form-control"
-                            rows="3"
-                            placeholder="Notas del viaje..."
-                        >{{ old('observaciones') }}</textarea>
-
-
-                    </div>
-
-
-                </div>
-
-
-
-                <div class="d-flex justify-content-between">
-
-
+                {{-- Acciones --}}
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 border-top pt-3">
                     <a href="{{ route('compras.index') }}"
-                       class="btn btn-secondary">
-
+                       class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i>
                         Cancelar
-
                     </a>
 
-
-
-                    <button 
-                        type="submit"
-                        class="btn btn-primary">
-
-                        Guardar Viaje
-
+                    <button type="submit" class="btn btn-primary px-4">
+                        Guardar viaje y agregar productos
+                        <i class="fa-solid fa-arrow-right ms-1"></i>
                     </button>
-
-
                 </div>
-
-
             </form>
 
-
         </div>
-
     </div>
 
 </div>
-
 
 @endsection

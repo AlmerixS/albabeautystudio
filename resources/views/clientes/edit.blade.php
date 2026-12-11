@@ -1,70 +1,86 @@
 @extends('layouts.app')
 
-
-@section('title','Dashboard')
-
+@section('title', 'Editar cliente')
 
 @section('content')
 
-<div class="row">
-    <div class="col-12">
-        <div class="container">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="text-center text-success">Editar Cliente -> {{$buscarcliente->nombre .' - '. $buscarcliente->apellido}} <i class="fa-solid fa-person"></i></h2>
-                </div>
+<style>
+    .form-cliente .form-label {
+        margin-bottom: .35rem;
+    }
+
+    .form-cliente .opcional {
+        font-weight: 400;
+        color: var(--alba-texto-suave);
+        font-size: .8rem;
+    }
+</style>
+
+<div class="container py-2" style="max-width: 820px;">
+
+    <div class="alba-encabezado mb-4">
+        <div class="d-flex align-items-center">
+            <div class="alba-icono me-3">
+                <i class="fa-solid fa-user-pen"></i>
+            </div>
+            <div>
+                <h3>Editar cliente</h3>
+                <p>{{ $buscarcliente->nombre }} {{ $buscarcliente->apellido }}</p>
             </div>
         </div>
     </div>
-</div>
-<br>
-<div class="row">
-    <div class="col-12">
-        <div class="container">
-            <div class="card">
-                <div class="card-body">
-                    <form action="{{route('clientes.update', $buscarcliente->id)}}" method="post">
-                        @csrf
-                        @method('PUT')
-                        <div class="row">
-                            <div class="col-12">
-                                <label for=""><b>Dni (Opcional)</b></label>
-                                <input type="text" name="dni" class="form-control" value="{{$buscarcliente->dni}}">
-                            </div>
-                            <hr class="my-4 text-success" >
-                            <div class="col-12">
-                                <label for=""><b>Nombre</b></label>
-                                <input type="text" name="nombre" class="form-control" value="{{$buscarcliente->nombre}}">
-                            </div>
-                            <hr class="my-4 text-success" >
-                            <div class="col-12">
-                                <label for=""><b>Apellido</b></label>
-                                <input type="text" name="apellido" class="form-control" value="{{$buscarcliente->apellido}}">
-                            </div>
-                            <hr class="my-4 text-success">
-                              <div class="col-12">
-                                <label for=""><b>Telefono</b></label>
-                                <input type="text" name="telefono" class="form-control" value="{{$buscarcliente->telefono}}">
-                            </div>
-                            <hr class="my-4 text-success">
-                            <div class="col-12">
-                                <label for=""><strong><b>Sexo (Opcional)</b></strong></label>
-                                <select name="sexo" id="sexo" class="form-control">
-                                    <option value="femenino" {{ $buscarcliente->sexo == 'femenino' ? 'selected' : ''}} class="form-control">Femenino</option>
-                                    <option value="masculino" {{ $buscarcliente->sexo == 'masculino' ? 'selected' : ''}} class="form-control">Masculino</option>
-                                </select>
-                            </div>
-                            <hr class="my-3 text-success">
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-outline-info">Editar</button>
-                                <a href="{{route('clientes.index')}}" class="btn btn-outline-danger">Regresar</a>
-                            </div>
-                        </div>
-                    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form action="{{ route('clientes.update', $buscarcliente->id) }}" method="post" class="form-cliente">
+                @csrf
+                @method('PUT')
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control"
+                               value="{{ $buscarcliente->nombre }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="apellido" class="form-label">Apellido</label>
+                        <input type="text" id="apellido" name="apellido" class="form-control"
+                               value="{{ $buscarcliente->apellido }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input type="text" id="telefono" name="telefono" class="form-control"
+                               inputmode="tel" value="{{ $buscarcliente->telefono }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="dni" class="form-label">DNI <span class="opcional">(opcional)</span></label>
+                        <input type="text" id="dni" name="dni" class="form-control" inputmode="numeric"
+                               value="{{ $buscarcliente->dni }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="sexo" class="form-label">Sexo <span class="opcional">(opcional)</span></label>
+                        <select name="sexo" id="sexo" class="form-select">
+                            <option value="femenino" {{ $buscarcliente->sexo == 'femenino' ? 'selected' : '' }}>Femenino</option>
+                            <option value="masculino" {{ $buscarcliente->sexo == 'masculino' ? 'selected' : '' }}>Masculino</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
+
+                <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                    <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">Regresar</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+
 </div>
 
 @endsection

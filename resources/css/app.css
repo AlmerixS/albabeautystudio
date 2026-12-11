@@ -1,65 +1,449 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
+@import './alba-ui.css';
 
+/*
+|--------------------------------------------------------------------------
+| ESTRUCTURA: menú lateral + barra superior + contenido
+|--------------------------------------------------------------------------
+| Los estilos de los enlaces del menú están en components/sidebar.blade.php
+*/
 
-
-body{
-    background:#f8f9fa;
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
-
-#sidebar{
-
-    width:260px;
-    min-height:100vh;
-    background:#212529;
-    color:white;
-
-    transition:.3s;
-
+/* Menú lateral: material oscuro y sólido, separa la estructura del contenido */
+#sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #1f2125 0%, #1a1b1f 100%);
+    color: white;
+    view-transition-name: menu-lateral;
+    transition: margin-left .34s var(--alba-ease-hoja);
 }
 
-
-
-#sidebar.hide{
-
-    margin-left:-260px;
-
+#sidebar.hide {
+    margin-left: -260px;
 }
 
-
-
-#sidebar a{
-
-    color:white;
-    text-decoration:none;
-
-    display:block;
-
-    padding:15px 25px;
-
+#content {
+    flex: 1;
+    min-width: 0;
+    width: 0;
 }
 
+/*
+|--------------------------------------------------------------------------
+| BARRA SUPERIOR TRANSLÚCIDA
+|--------------------------------------------------------------------------
+| El contenido pasa por debajo, desenfocado. La línea inferior solo aparece
+| cuando de verdad hay contenido debajo (al hacer scroll).
+*/
 
-
-#sidebar a:hover{
-
-    background:#343a40;
-
+.alba-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: var(--alba-topbar);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
+    background: rgba(250, 250, 251, .72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 0 rgba(17, 24, 39, 0);
+    transition: box-shadow .2s ease, background-color .2s ease;
+    view-transition-name: barra-superior;
 }
 
-
-
-.sidebar-header{
-
-    padding:25px;
-    text-align:center;
-
+.alba-topbar.con-scroll {
+    background: rgba(250, 250, 251, .78);
+    box-shadow: 0 1px 0 rgba(17, 24, 39, .07), 0 8px 24px rgba(17, 24, 39, .04);
 }
 
+.alba-topbar-titulo {
+    font-weight: 600;
+    font-size: .95rem;
+    letter-spacing: -.01em;
+    color: var(--alba-texto);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
 
+.btn-icono {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #3d4147;
+    font-size: 1.05rem;
+    transition: background-color .15s ease, transform .16s var(--alba-ease-out);
+    touch-action: manipulation;
+}
 
-#content{
+.btn-icono:active {
+    transform: scale(.92);
+    background: rgba(17, 24, 39, .08);
+}
 
-    transition:.3s;
+.btn-icono:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+}
 
+.alba-usuario-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    padding: 4px 12px 4px 4px;
+    font-weight: 600;
+    font-size: .9rem;
+    color: var(--alba-texto);
+    max-width: 240px;
+    transition: background-color .15s ease, transform .16s var(--alba-ease-out);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.alba-usuario-btn:active {
+    transform: scale(.97);
+    background: rgba(17, 24, 39, .08);
+}
+
+.alba-usuario-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+}
+
+.alba-usuario-btn .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e76f9c, #c94775);
+    color: white;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.alba-usuario-btn .nombre {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.alba-usuario-btn .fa-chevron-down {
+    font-size: .65rem;
+    color: #8a9097;
+}
+
+/* Hover solo con mouse: en pantallas táctiles el hover se queda pegado */
+@media (hover: hover) and (pointer: fine) {
+    .btn-icono:hover,
+    .alba-usuario-btn:hover {
+        background: rgba(17, 24, 39, .05);
+    }
+}
+
+.contenido {
+    padding: 24px;
+}
+
+/* Los paneles fijos de cada vista quedan debajo de la barra translúcida */
+.resumen-sticky {
+    top: calc(var(--alba-topbar) + 16px) !important;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CELULAR Y TABLET: el menú se vuelve un panel que se desliza
+|--------------------------------------------------------------------------
+*/
+
+.sidebar-velo {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    #sidebar,
+    #sidebar.hide {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1045;
+        margin-left: 0;
+        width: min(300px, 84vw);
+        height: 100dvh;
+        padding-top: calc(18px + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        padding-left: calc(14px + env(safe-area-inset-left, 0px));
+        transform: translateX(-100%);
+        visibility: hidden;
+        box-shadow: none;
+        transition:
+            transform .42s var(--alba-ease-hoja),
+            visibility 0s linear .42s,
+            box-shadow .42s ease;
+        will-change: transform;
+        touch-action: pan-y; /* el gesto horizontal lo maneja el panel */
+    }
+
+    #sidebar.abierto {
+        transform: translateX(0);
+        visibility: visible;
+        box-shadow: 0 0 60px rgba(0, 0, 0, .35);
+        transition:
+            transform .42s var(--alba-ease-hoja),
+            visibility 0s,
+            box-shadow .42s ease;
+    }
+
+    /* Mientras el dedo arrastra, el panel lo sigue 1:1 sin transición */
+    #sidebar.arrastrando,
+    .sidebar-velo.arrastrando {
+        transition: none !important;
+    }
+
+    .sidebar-velo {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(18, 14, 20, .42);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .42s var(--alba-ease-hoja), visibility 0s linear .42s;
+    }
+
+    .sidebar-velo.visible {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .42s var(--alba-ease-hoja), visibility 0s;
+    }
+
+    body.menu-abierto {
+        overflow: hidden;
+    }
+
+    .alba-topbar {
+        padding-left: max(14px, env(safe-area-inset-left, 0px));
+        padding-right: max(14px, env(safe-area-inset-right, 0px));
+    }
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --alba-topbar: 58px;
+    }
+
+    .contenido {
+        padding: 12px;
+    }
+
+    /* Las vistas traen su propio margen interno: en celular lo achicamos */
+    .contenido > [class$="-container"],
+    .contenido > div > [class$="-container"] {
+        padding: 6px !important;
+        min-height: 0 !important;
+    }
+
+    .alba-usuario-btn {
+        padding-right: 8px;
+    }
+
+    .alba-usuario-btn .nombre,
+    .alba-usuario-btn .fa-chevron-down {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sidebar,
+    #sidebar.hide,
+    #sidebar.abierto,
+    .sidebar-velo,
+    .sidebar-velo.visible {
+        transition-duration: .01s !important;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .alba-topbar,
+    .alba-topbar.con-scroll {
+        background: #fafafb;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .sidebar-velo {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(18, 14, 20, .55);
+    }
+}
+
+@media print {
+    #sidebar,
+    .alba-topbar,
+    .sidebar-velo {
+        display: none !important;
+    }
+
+    .contenido {
+        padding: 0;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| TÍTULO PEQUEÑO EN LA BARRA (como el "título grande" de iOS)
+|--------------------------------------------------------------------------
+| Arriba de la página ya se ve el título grande de cada vista. Al bajar,
+| ese título sale de la vista y aparece su versión pequeña en la barra.
+*/
+
+.alba-topbar-titulo {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .2s ease, transform .3s var(--alba-ease-out);
+}
+
+.alba-topbar.con-titulo .alba-topbar-titulo {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alba-topbar-titulo {
+        transform: none;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| BOTÓN DE TEMA
+|--------------------------------------------------------------------------
+| Muestra la luna en modo claro y el sol en modo oscuro. Al cambiar, el
+| ícono gira y se funde (sin rebote).
+*/
+
+#botonTema {
+    position: relative;
+    overflow: hidden;
+}
+
+#botonTema i {
+    position: absolute;
+    transition: transform .35s var(--alba-ease-out), opacity .2s ease;
+}
+
+#botonTema .icono-sol {
+    opacity: 0;
+    transform: rotate(-90deg) scale(.6);
+    color: #f2c46d;
+}
+
+[data-bs-theme="dark"] #botonTema .icono-luna {
+    opacity: 0;
+    transform: rotate(90deg) scale(.6);
+}
+
+[data-bs-theme="dark"] #botonTema .icono-sol {
+    opacity: 1;
+    transform: none;
+}
+
+/* El cambio de tema es un fundido simple: nada se desliza */
+.cambiando-tema::view-transition-old(*),
+.cambiando-tema::view-transition-new(*) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+.cambiando-tema::view-transition-old(root) {
+    animation: alba-tema-sale .28s ease both;
+}
+
+.cambiando-tema::view-transition-new(root) {
+    animation: alba-tema-entra .28s ease both;
+}
+
+.cambiando-tema::view-transition-group(*) {
+    animation-duration: 0s;
+}
+
+@keyframes alba-tema-sale {
+    to { opacity: 0; }
+}
+
+@keyframes alba-tema-entra {
+    from { opacity: 0; }
+}
+
+/*
+|--------------------------------------------------------------------------
+| ESTRUCTURA EN MODO OSCURO
+|--------------------------------------------------------------------------
+*/
+
+[data-bs-theme="dark"] #sidebar {
+    background: linear-gradient(180deg, #19181c 0%, #161519 100%);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .05);
+}
+
+[data-bs-theme="dark"] .alba-topbar {
+    background: rgba(20, 19, 22, .72);
+}
+
+[data-bs-theme="dark"] .alba-topbar.con-scroll {
+    background: rgba(20, 19, 22, .8);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 8px 24px rgba(0, 0, 0, .25);
+}
+
+[data-bs-theme="dark"] .btn-icono,
+[data-bs-theme="dark"] .alba-usuario-btn {
+    color: #dedbe2;
+}
+
+[data-bs-theme="dark"] .btn-icono:active,
+[data-bs-theme="dark"] .alba-usuario-btn:active {
+    background: rgba(255, 255, 255, .1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    [data-bs-theme="dark"] .btn-icono:hover,
+    [data-bs-theme="dark"] .alba-usuario-btn:hover {
+        background: rgba(255, 255, 255, .07);
+    }
+}
+
+[data-bs-theme="dark"] .alba-usuario-btn .fa-chevron-down {
+    color: #8c8892;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    [data-bs-theme="dark"] .alba-topbar,
+    [data-bs-theme="dark"] .alba-topbar.con-scroll {
+        background: #141316;
+    }
 }

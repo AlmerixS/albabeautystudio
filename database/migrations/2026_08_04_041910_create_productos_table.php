@@ -24,8 +24,10 @@ return new class extends Migration
                 $table->string('marca')
                     ->nullable();
 
-                $table->string('categoria')
-                    ->nullable();
+                $table->foreignId('categoria_id')
+                    ->nullable()
+                    ->constrained('categorias')
+                    ->nullOnDelete();
 
                 $table->boolean('activo')
                     ->default(true);

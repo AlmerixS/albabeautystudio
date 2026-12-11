@@ -1,145 +1,448 @@
 @extends('layouts.app')
 
-@section('title','Registrar Cita')
+@section('title', 'Registrar cita')
 
 @section('content')
 
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h3 class="text-center"><b>Registrar Nueva Cita</b></h3>
+<style>
+    .cita-hero {
+        background: linear-gradient(135deg, #fff4f7, #ffffff);
+        border: 0;
+        border-radius: 20px;
+    }
+
+    .cita-icono {
+        width: 58px;
+        height: 58px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #f8d7e2;
+        color: #c94775;
+        font-size: 1.4rem;
+    }
+
+    .formulario-cita {
+        border: 0;
+        border-radius: 18px;
+    }
+
+    .seccion-cita {
+        background: #f8f9fa;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .titulo-seccion-cita {
+        font-size: .9rem;
+        font-weight: 700;
+        color: #495057;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<style>
+    /* ===== Modo oscuro ===== */
+    /* Versión oscura de los colores de arriba (tema en data-bs-theme) */
+
+    [data-bs-theme="dark"] .cita-hero {
+        background: linear-gradient(135deg, #342126, #211f24);
+    }
+
+    [data-bs-theme="dark"] .cita-icono {
+        background: #342127;
+        color: #dc89a6;
+    }
+
+    [data-bs-theme="dark"] .seccion-cita {
+        background: #16181a;
+    }
+
+    [data-bs-theme="dark"] .titulo-seccion-cita {
+        color: #c9ced2;
+    }
+</style>
+
+@php
+    $tipoClienteInicial = old('cliente_manual') ? 'nuevo' : 'registrado';
+    $tieneTratamiento = old('tratamiento') ? true : false;
+    $tieneAbono = old('abono', 0) > 0;
+@endphp
+
+<div class="container my-4">
+
+    <div class="card cita-hero shadow-sm mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center">
+                <span class="cita-icono me-3">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                </span>
+
+                <div>
+                    <h2 class="mb-1">Registrar nueva cita</h2>
+                    <p class="text-muted mb-0">
+                        Programa la cita, registra el pago inicial y configura sesiones si aplica.
+                    </p>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<br>
+    @if ($errors->any())
+        <div class="alert alert-danger border-0 shadow-sm">
+            <div class="d-flex gap-2">
+                <i class="fa-solid fa-circle-exclamation fs-5"></i>
 
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
+                <div>
+                    <strong>Revisa los siguientes campos:</strong>
 
-                    <form action="{{ route('citas.store') }}" method="POST">
-                        @csrf
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
 
-                        <div class="row">
+    <div class="card formulario-cita shadow-sm">
+        <div class="card-body p-3 p-md-4">
 
-                            {{-- Tipo de cliente --}}
-                            <div class="col-12 my-2">
-                                <label><strong>Tipo de Cliente</strong></label>
-                                <select id="tipoCliente" class="form-control">
-                                    <option value="registrado">Cliente Registrado</option>
-                                    <option value="nuevo">Cliente Nuevo</option>
-                                </select>
-                            </div>
+            <form action="{{ route('citas.store') }}" method="POST">
+                @csrf
 
-                            {{-- Cliente registrado --}}
-                            <div class="col-12 my-2" id="clienteRegistrado">
-                                <label><strong>Cliente</strong></label>
-                                <select name="cliente_id" id="cliente" class="form-control">
-                                    @foreach($clientes as $cliente)
-                                        <option value="{{ $cliente->id }}">
-                                            {{ $cliente->nombre }} {{ $cliente->apellido }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                {{-- Cliente --}}
+                <div class="seccion-cita mb-4">
+                    <p class="titulo-seccion-cita">
+                        <i class="fa-solid fa-user text-primary me-1"></i>
+                        Cliente
+                    </p>
 
-                            {{-- Cliente nuevo --}}
-                            <div class="col-12 my-2 d-none" id="clienteNuevo">
-                                <label><strong>Nombre del Cliente</strong></label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    name="cliente_manual"
-                                    placeholder="Ingrese el nombre del cliente">
-                            </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="tipoCliente" class="form-label fw-semibold">
+                                Tipo de cliente
+                            </label>
 
-                            <div class="col-12 my-2">
-                                <label><strong>Zonas de Láser</strong></label>
-                                <textarea name="zonas" rows="2" class="form-control"></textarea>
-                            </div>
+                            <select id="tipoCliente" class="form-select">
+                                <option value="registrado"
+                                    @selected($tipoClienteInicial === 'registrado')>
+                                    Cliente registrado
+                                </option>
 
-                            <div class="col-md-4 my-2">
-                                <label><strong>Precio</strong></label>
-                                <input type="number" step="0.01" name="precio" class="form-control">
-                            </div>
-
-                            <div class="col-md-4 my-2">
-                                <label><strong>Abono (Opcional)</strong></label>
-                                <input type="number" step="0.01" name="abono" class="form-control">
-                            </div>
-
-                            <div class="col-md-4 my-2">
-                                <label><strong>Hora</strong></label>
-                                <input type="time" name="hora" class="form-control">
-                            </div>
-
-                            <div class="col-12 my-2">
-                                <label><strong>Fecha de Cita</strong></label>
-                                <input type="date" name="fecha_cita" class="form-control">
-                            </div>
-
-                            <div class="col-12 mt-4">
-                                <button class="btn btn-outline-success w-100">
-                                    Registrar Cita
-                                </button>
-
-                                <a href="{{ route('citas.index') }}"
-                                    class="btn btn-outline-danger w-100 mt-3">
-                                    Regresar
-                                </a>
-                            </div>
-
+                                <option value="nuevo"
+                                    @selected($tipoClienteInicial === 'nuevo')>
+                                    Cliente nuevo
+                                </option>
+                            </select>
                         </div>
 
-                    </form>
+                        <div class="col-12" id="clienteRegistrado">
+                            <label for="cliente_id" class="form-label fw-semibold">
+                                Seleccionar cliente
+                            </label>
 
+                            <select name="cliente_id"
+                                    id="cliente_id"
+                                    class="form-select @error('cliente_id') is-invalid @enderror">
+                                <option value="">Seleccione un cliente</option>
+
+                                @foreach($clientes as $cliente)
+                                    <option value="{{ $cliente->id }}"
+                                        @selected(old('cliente_id') == $cliente->id)>
+                                        {{ $cliente->nombre }} {{ $cliente->apellido }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-12" id="clienteNuevo">
+                            <label for="cliente_manual" class="form-label fw-semibold">
+                                Nombre del cliente
+                            </label>
+
+                            <input type="text"
+                                   id="cliente_manual"
+                                   class="form-control @error('cliente_manual') is-invalid @enderror"
+                                   name="cliente_manual"
+                                   value="{{ old('cliente_manual') }}"
+                                   placeholder="Ingrese el nombre completo del cliente">
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                {{-- Servicio --}}
+                <div class="seccion-cita mb-4">
+                    <p class="titulo-seccion-cita">
+                        <i class="fa-solid fa-spa text-primary me-1"></i>
+                        Servicio y tratamiento
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="zonas" class="form-label fw-semibold">
+                                Zonas a trabajar <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea name="zonas"
+                                      id="zonas"
+                                      rows="2"
+                                      class="form-control @error('zonas') is-invalid @enderror"
+                                      placeholder="Ej.: Axilas, bikini y piernas"
+                                      required>{{ old('zonas') }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       id="esTratamiento"
+                                       @checked($tieneTratamiento)>
+
+                                <label class="form-check-label fw-semibold"
+                                       for="esTratamiento">
+                                    Esta cita pertenece a un tratamiento por sesiones
+                                </label>
+                            </div>
+
+                            <small class="text-muted">
+                                Ejemplo: Depilación láser, sesión 2 de 6.
+                            </small>
+                        </div>
+
+                        <div id="camposTratamiento">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-4">
+                                    <label for="tratamiento" class="form-label fw-semibold">
+                                        Tratamiento
+                                    </label>
+
+                                    <input type="text"
+                                           id="tratamiento"
+                                           name="tratamiento"
+                                           class="form-control @error('tratamiento') is-invalid @enderror"
+                                           value="{{ old('tratamiento') }}"
+                                           placeholder="Ej.: Depilación láser">
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label for="sesiones_totales" class="form-label fw-semibold">
+                                        Sesiones totales
+                                    </label>
+
+                                    <input type="number"
+                                           id="sesiones_totales"
+                                           name="sesiones_totales"
+                                           min="1"
+                                           max="100"
+                                           class="form-control @error('sesiones_totales') is-invalid @enderror"
+                                           value="{{ old('sesiones_totales') }}"
+                                           placeholder="Ej.: 6">
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label for="numero_sesion" class="form-label fw-semibold">
+                                        Número de sesión
+                                    </label>
+
+                                    <input type="number"
+                                           id="numero_sesion"
+                                           name="numero_sesion"
+                                           min="1"
+                                           max="100"
+                                           class="form-control @error('numero_sesion') is-invalid @enderror"
+                                           value="{{ old('numero_sesion') }}"
+                                           placeholder="Ej.: 1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Cita y pago --}}
+                <div class="seccion-cita mb-4">
+                    <p class="titulo-seccion-cita">
+                        <i class="fa-solid fa-calendar-days text-primary me-1"></i>
+                        Fecha y pago
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label for="fecha_cita" class="form-label fw-semibold">
+                                Fecha de cita <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="date"
+                                   id="fecha_cita"
+                                   name="fecha_cita"
+                                   class="form-control @error('fecha_cita') is-invalid @enderror"
+                                   value="{{ old('fecha_cita', now()->format('Y-m-d')) }}"
+                                   required>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="hora" class="form-label fw-semibold">
+                                Hora <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="time"
+                                   id="hora"
+                                   name="hora"
+                                   class="form-control @error('hora') is-invalid @enderror"
+                                   value="{{ old('hora') }}"
+                                   required>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="precio" class="form-label fw-semibold">
+                                Precio total <span class="text-danger">*</span>
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text">L.</span>
+
+                                <input type="number"
+                                       step="0.01"
+                                       min="0.01"
+                                       id="precio"
+                                       name="precio"
+                                       class="form-control @error('precio') is-invalid @enderror"
+                                       value="{{ old('precio') }}"
+                                       placeholder="0.00"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="abono" class="form-label fw-semibold">
+                                Abono inicial <span class="text-muted">(opcional)</span>
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text">L.</span>
+
+                                <input type="number"
+                                       step="0.01"
+                                       min="0"
+                                       id="abono"
+                                       name="abono"
+                                       class="form-control @error('abono') is-invalid @enderror"
+                                       value="{{ old('abono') }}"
+                                       placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6" id="contenedorFormaPago">
+                            <label for="forma_pago" class="form-label fw-semibold">
+                                Forma de pago del abono
+                            </label>
+
+                            <select id="forma_pago"
+                                    name="forma_pago"
+                                    class="form-select @error('forma_pago') is-invalid @enderror">
+                                <option value="">Seleccione una opción</option>
+
+                                <option value="Efectivo"
+                                    @selected(old('forma_pago') === 'Efectivo')>
+                                    Efectivo
+                                </option>
+
+                                <option value="Transferencia"
+                                    @selected(old('forma_pago') === 'Transferencia')>
+                                    Transferencia
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 border-top pt-3">
+                    <a href="{{ route('citas.index') }}"
+                       class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i>
+                        Regresar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fa-solid fa-calendar-check me-1"></i>
+                        Registrar cita
+                    </button>
+                </div>
+
+            </form>
         </div>
     </div>
+
 </div>
 
 <script>
+    const tipoCliente = document.getElementById('tipoCliente');
+    const clienteRegistrado = document.getElementById('clienteRegistrado');
+    const clienteNuevo = document.getElementById('clienteNuevo');
 
-document.addEventListener('DOMContentLoaded',function(){
+    const selectCliente = document.getElementById('cliente_id');
+    const inputClienteManual = document.getElementById('cliente_manual');
 
-    const tipo = document.getElementById('tipoCliente');
+    const esTratamiento = document.getElementById('esTratamiento');
+    const camposTratamiento = document.getElementById('camposTratamiento');
 
-    const registrado = document.getElementById('clienteRegistrado');
-    const nuevo = document.getElementById('clienteNuevo');
+    const tratamiento = document.getElementById('tratamiento');
+    const sesionesTotales = document.getElementById('sesiones_totales');
+    const numeroSesion = document.getElementById('numero_sesion');
 
-    const selectCliente = document.querySelector('[name="cliente_id"]');
-    const inputCliente = document.querySelector('[name="cliente_manual"]');
+    const abono = document.getElementById('abono');
+    const contenedorFormaPago = document.getElementById('contenedorFormaPago');
+    const formaPago = document.getElementById('forma_pago');
 
-    tipo.addEventListener('change',function(){
+    function configurarTipoCliente() {
+        const esClienteNuevo = tipoCliente.value === 'nuevo';
 
-        if(this.value == "registrado"){
+        clienteRegistrado.classList.toggle('d-none', esClienteNuevo);
+        clienteNuevo.classList.toggle('d-none', !esClienteNuevo);
 
-            registrado.classList.remove('d-none');
-            nuevo.classList.add('d-none');
+        selectCliente.disabled = esClienteNuevo;
+        inputClienteManual.disabled = !esClienteNuevo;
 
-            inputCliente.value = "";
+        selectCliente.required = !esClienteNuevo;
+        inputClienteManual.required = esClienteNuevo;
+    }
 
-        }else{
+    function configurarTratamiento() {
+        const activo = esTratamiento.checked;
 
-            registrado.classList.add('d-none');
-            nuevo.classList.remove('d-none');
+        camposTratamiento.classList.toggle('d-none', !activo);
 
-            selectCliente.value = "";
+        [tratamiento, sesionesTotales, numeroSesion].forEach(campo => {
+            campo.disabled = !activo;
+            campo.required = activo;
+        });
+    }
 
+    function configurarFormaPago() {
+        const tieneAbono = Number(abono.value) > 0;
+
+        contenedorFormaPago.classList.toggle('d-none', !tieneAbono);
+
+        formaPago.disabled = !tieneAbono;
+        formaPago.required = tieneAbono;
+
+        if (!tieneAbono) {
+            formaPago.value = '';
         }
+    }
 
-    });
+    tipoCliente.addEventListener('change', configurarTipoCliente);
+    esTratamiento.addEventListener('change', configurarTratamiento);
+    abono.addEventListener('input', configurarFormaPago);
 
-});
-
+    configurarTipoCliente();
+    configurarTratamiento();
+    configurarFormaPago();
 </script>
 
 @endsection

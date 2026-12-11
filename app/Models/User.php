@@ -19,8 +19,10 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
+        'ultimo_ingreso_at',
     ];
 
     /**
@@ -42,7 +44,18 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'ultimo_ingreso_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function iniciosSesion()
+    {
+        return $this->hasMany(InicioSesion::class);
+    }
+
+    public function ventas()
+    {
+        return $this->hasMany(Venta::class);
     }
 }

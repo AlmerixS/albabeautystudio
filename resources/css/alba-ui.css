@@ -1,0 +1,1351 @@
+/*
+|--------------------------------------------------------------------------
+| Alba UI · capa de diseño global
+|--------------------------------------------------------------------------
+| Se carga después de Bootstrap y afina toda la app a la vez:
+| tipografía, tarjetas, tablas, formularios, botones, modales, menús,
+| movimiento y uso en celular. Cada vista puede seguir teniendo su
+| propio <style>; esta capa solo pone la base común.
+|
+| Principios (guía de diseño de Apple + guía de celular):
+| - La respuesta llega al presionar, no al soltar.
+| - El movimiento entra y sale por el mismo camino, sin rebotes.
+| - Los materiales translúcidos marcan qué flota sobre el contenido.
+| - Quien pide "reducir movimiento" o "reducir transparencia" lo obtiene.
+*/
+
+:root {
+    /* Curvas: salida suave (sin rebote) y la curva de hoja de iOS */
+    --alba-ease-out: cubic-bezier(.23, 1, .32, 1);
+    --alba-ease-hoja: cubic-bezier(.32, .72, 0, 1);
+    --alba-ease-in: cubic-bezier(.4, 0, 1, 1);
+
+    --alba-rosa: #c94775;
+    --alba-rosa-claro: #df5f8e;
+    --alba-rosa-foco: rgba(223, 95, 142, .16);
+    --alba-texto: #2b2d31;
+    --alba-texto-suave: #6e737a;
+    --alba-borde: rgba(17, 24, 39, .08);
+    --alba-borde-fuerte: rgba(17, 24, 39, .14);
+    --alba-fondo: #f6f7f8;
+
+    --alba-radio: 16px;
+    --alba-radio-control: 10px;
+    --alba-sombra: 0 1px 2px rgba(17, 24, 39, .04), 0 6px 20px rgba(17, 24, 39, .04);
+    --alba-sombra-flotante: 0 2px 6px rgba(17, 24, 39, .06), 0 24px 60px rgba(17, 24, 39, .18);
+
+    --alba-topbar: 64px;
+
+    /* Bootstrap toma estas variables */
+    --bs-body-color: var(--alba-texto);
+    --bs-body-bg: var(--alba-fondo);
+    --bs-border-color: #e4e6e9;
+    --bs-border-radius: var(--alba-radio-control);
+    --bs-link-color: var(--alba-rosa);
+    --bs-link-color-rgb: 201, 71, 117;
+    --bs-link-hover-color: #a8395f;
+    --bs-link-hover-color-rgb: 168, 57, 95;
+    --bs-focus-ring-color: var(--alba-rosa-foco);
+}
+
+/*
+|--------------------------------------------------------------------------
+| PATRÓN DE COLORES
+|--------------------------------------------------------------------------
+| Rosa  → la marca: acciones principales, encabezados, íconos decorativos.
+| Verde → dinero recibido y estados "Pagada" / "Activo".
+| Rojo  → acciones que borran o cancelan, y estados "Cancelada" / "Deshabilitado".
+| Ámbar → "Pendiente" y "Fecha pasada".
+| Gris  → acciones secundarias (Regresar, Historial, PDF, Limpiar).
+|
+| El "primary" de Bootstrap (azul de fábrica) pasa a ser el rosa de la marca,
+| así btn-primary, text-primary, bg-primary, etc. ya siguen el patrón.
+*/
+
+:root {
+    --bs-primary: #c94775;
+    --bs-primary-rgb: 201, 71, 117;
+    --bs-primary-text-emphasis: #8f2f52;
+    --bs-primary-bg-subtle: #fbe9f0;
+    --bs-primary-border-subtle: #f1c6d6;
+
+    --alba-verde: #2f8a5f;
+    --alba-verde-suave: #edf7f1;
+    --alba-verde-borde: #d3ebdd;
+    --alba-rojo: #b05450;
+    --alba-rojo-suave: #fbf0ef;
+    --alba-rojo-borde: #f1d9d7;
+    --alba-ambar: #9a6a12;
+    --alba-ambar-suave: #fdf6e7;
+    --alba-ambar-borde: #f3e2b8;
+    --alba-rosa-suave: #fdf5f8;
+    --alba-rosa-borde: #f1dce3;
+    --alba-rosa-icono: #f8dde7;
+    --alba-gris: #5d6268;
+    --alba-gris-suave: #f3f4f6;
+    --alba-gris-borde: #e4e6e9;
+}
+
+.btn-primary {
+    --bs-btn-bg: #c94775;
+    --bs-btn-border-color: #c94775;
+    --bs-btn-hover-bg: #b33e68;
+    --bs-btn-hover-border-color: #b33e68;
+    --bs-btn-active-bg: #a2375d;
+    --bs-btn-active-border-color: #a2375d;
+    --bs-btn-disabled-bg: #c94775;
+    --bs-btn-disabled-border-color: #c94775;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #c94775;
+    --bs-btn-border-color: #e4a9bf;
+    --bs-btn-hover-bg: #c94775;
+    --bs-btn-hover-border-color: #c94775;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #b33e68;
+    --bs-btn-active-border-color: #b33e68;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: #c94775;
+    --bs-btn-disabled-border-color: #e4a9bf;
+}
+
+/* Verde y rojo más sobrios que los de fábrica */
+.btn-success {
+    --bs-btn-bg: #2f8a5f;
+    --bs-btn-border-color: #2f8a5f;
+    --bs-btn-hover-bg: #277650;
+    --bs-btn-hover-border-color: #277650;
+    --bs-btn-active-bg: #216545;
+    --bs-btn-active-border-color: #216545;
+}
+
+.btn-outline-success {
+    --bs-btn-color: #2f8a5f;
+    --bs-btn-border-color: #a9d3bb;
+    --bs-btn-hover-bg: #2f8a5f;
+    --bs-btn-hover-border-color: #2f8a5f;
+    --bs-btn-active-bg: #277650;
+    --bs-btn-active-border-color: #277650;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #b05450;
+    --bs-btn-border-color: #e3b5b2;
+    --bs-btn-hover-bg: #b05450;
+    --bs-btn-hover-border-color: #b05450;
+    --bs-btn-active-bg: #984542;
+    --bs-btn-active-border-color: #984542;
+}
+
+/* Etiquetas de estado: siempre el mismo color para el mismo estado */
+.estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: .28em .7em;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.estado-pendiente {
+    background: var(--alba-ambar-suave);
+    color: var(--alba-ambar);
+    border-color: var(--alba-ambar-borde);
+}
+
+.estado-pagada,
+.estado-activo {
+    background: var(--alba-verde-suave);
+    color: var(--alba-verde);
+    border-color: var(--alba-verde-borde);
+}
+
+.estado-cancelada,
+.estado-inactivo {
+    background: var(--alba-rojo-suave);
+    color: var(--alba-rojo);
+    border-color: var(--alba-rojo-borde);
+}
+
+/* Etiquetas de tipo de acción (bitácora) */
+.accion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .25em .65em;
+    border-radius: 8px;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.accion-rosa {
+    background: var(--alba-rosa-suave);
+    color: var(--bs-primary);
+    border-color: var(--alba-rosa-borde);
+}
+
+.accion-verde {
+    background: var(--alba-verde-suave);
+    color: var(--alba-verde);
+    border-color: var(--alba-verde-borde);
+}
+
+.accion-rojo {
+    background: var(--alba-rojo-suave);
+    color: var(--alba-rojo);
+    border-color: var(--alba-rojo-borde);
+}
+
+.accion-ambar {
+    background: var(--alba-ambar-suave);
+    color: var(--alba-ambar);
+    border-color: var(--alba-ambar-borde);
+}
+
+.accion-gris {
+    background: var(--alba-gris-suave);
+    color: var(--alba-gris);
+    border-color: var(--alba-gris-borde);
+}
+
+/* Burbuja de ícono de los encabezados de cada módulo */
+.alba-icono {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--alba-rosa-icono);
+    color: var(--bs-primary);
+    font-size: 1.3rem;
+}
+
+.alba-icono.ambar {
+    background: var(--alba-ambar-suave);
+    color: var(--alba-ambar);
+}
+
+.alba-icono.rojo {
+    background: var(--alba-rojo-suave);
+    color: var(--alba-rojo);
+}
+
+.alba-icono.verde {
+    background: var(--alba-verde-suave);
+    color: var(--alba-verde);
+}
+
+/* Encabezado de módulo (mismo estilo que Ventas, Reportes, etc.) */
+.alba-encabezado {
+    background: linear-gradient(135deg, #ffffff, var(--alba-rosa-suave));
+    border: 1px solid var(--alba-rosa-borde);
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .04);
+}
+
+.alba-encabezado h1,
+.alba-encabezado h2,
+.alba-encabezado h3 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--alba-texto);
+}
+
+.alba-encabezado p {
+    margin: 4px 0 0;
+    color: var(--alba-texto-suave);
+}
+
+@media (max-width: 767.98px) {
+    .alba-encabezado {
+        padding: 18px;
+    }
+
+    .alba-encabezado h1,
+    .alba-encabezado h2,
+    .alba-encabezado h3 {
+        font-size: 1.3rem;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| BASE Y TIPOGRAFÍA
+|--------------------------------------------------------------------------
+*/
+
+html {
+    -webkit-tap-highlight-color: transparent; /* sin destello gris al tocar */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    background: var(--alba-fondo);
+    color: var(--alba-texto);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
+}
+
+/* Títulos: más apretados mientras más grandes (tracking negativo) */
+h1, .h1 {
+    letter-spacing: -.022em;
+    line-height: 1.15;
+}
+
+h2, .h2,
+h3, .h3 {
+    letter-spacing: -.018em;
+    line-height: 1.2;
+}
+
+h4, .h4,
+h5, .h5 {
+    letter-spacing: -.01em;
+    line-height: 1.3;
+}
+
+h6, .h6 {
+    letter-spacing: 0;
+}
+
+/* Textos chicos: un poco más abiertos para leerse mejor */
+small, .small,
+.form-text {
+    letter-spacing: .005em;
+}
+
+.text-muted,
+.text-body-secondary {
+    color: var(--alba-texto-suave) !important;
+}
+
+/* Cifras alineadas: todos los dígitos con el mismo ancho */
+.num,
+.text-end,
+table td,
+.kpi,
+.badge {
+    font-variant-numeric: tabular-nums;
+}
+
+::selection {
+    background: rgba(223, 95, 142, .2);
+}
+
+/*
+|--------------------------------------------------------------------------
+| TARJETAS
+|--------------------------------------------------------------------------
+*/
+
+.card {
+    --bs-card-border-color: var(--alba-borde);
+    --bs-card-border-radius: var(--alba-radio);
+    --bs-card-inner-border-radius: calc(var(--alba-radio) - 1px);
+    --bs-card-cap-bg: transparent;
+    box-shadow: var(--alba-sombra);
+}
+
+.card.border-0 {
+    box-shadow: var(--alba-sombra);
+}
+
+.card-header {
+    border-bottom-color: var(--alba-borde);
+    font-weight: 600;
+    letter-spacing: -.005em;
+}
+
+.shadow-sm {
+    box-shadow: var(--alba-sombra) !important;
+}
+
+/*
+|--------------------------------------------------------------------------
+| TABLAS
+|--------------------------------------------------------------------------
+*/
+
+.table {
+    --bs-table-border-color: #eef0f2;
+    --bs-table-hover-bg: rgba(223, 95, 142, .04);
+    --bs-table-striped-bg: rgba(17, 24, 39, .018);
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    padding: .8rem .85rem;
+}
+
+.table > thead > tr > th,
+.table > thead > tr > td {
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #8a9097;
+    white-space: nowrap;
+    border-bottom-width: 1px;
+    border-bottom-color: #e6e8eb;
+}
+
+.table > thead.table-dark > tr > th,
+.table-dark > thead > tr > th {
+    color: #f1f3f5;
+}
+
+.table > tbody > tr:last-child > * {
+    border-bottom-color: transparent;
+}
+
+.table-sm > :not(caption) > * > * {
+    padding: .5rem .6rem;
+}
+
+.table-responsive {
+    border-radius: inherit;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+/*
+|--------------------------------------------------------------------------
+| FORMULARIOS
+|--------------------------------------------------------------------------
+*/
+
+.form-label {
+    font-size: .84rem;
+    font-weight: 600;
+    color: #4a4f55;
+    margin-bottom: .4rem;
+}
+
+.form-control,
+.form-select {
+    border-color: #e1e4e8;
+    border-radius: var(--alba-radio-control);
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #e59ab6;
+    box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+}
+
+.form-control::placeholder {
+    color: #a4a9af;
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+    background-color: #f3f4f6;
+}
+
+.form-check-input {
+    border-color: #c9cdd2;
+}
+
+.form-check-input:checked {
+    background-color: var(--alba-rosa-claro);
+    border-color: var(--alba-rosa-claro);
+}
+
+.form-check-input:focus {
+    border-color: #e59ab6;
+    box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+}
+
+.input-group-text {
+    background: #f4f5f7;
+    border-color: #e1e4e8;
+    color: #6e737a;
+}
+
+.input-group > .form-control,
+.input-group > .form-select,
+.input-group > .input-group-text,
+.input-group > .btn {
+    border-radius: var(--alba-radio-control);
+}
+
+.input-group:not(.has-validation) > :not(:last-child):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.input-group > :not(:first-child):not(.dropdown-menu):not(.valid-tooltip):not(.valid-feedback):not(.invalid-tooltip):not(.invalid-feedback) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.invalid-feedback {
+    font-size: .8rem;
+}
+
+/*
+|--------------------------------------------------------------------------
+| BOTONES Y CONTROLES TOCABLES
+|--------------------------------------------------------------------------
+| La respuesta llega al presionar (:active), en 100 ms, sin esperar al clic.
+*/
+
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: var(--alba-radio-control);
+    --bs-btn-focus-box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+    letter-spacing: -.003em;
+    transition:
+        color .15s ease,
+        background-color .15s ease,
+        border-color .15s ease,
+        box-shadow .15s ease,
+        transform .16s var(--alba-ease-out);
+}
+
+.btn-sm {
+    --bs-btn-border-radius: 8px;
+}
+
+.btn-lg {
+    --bs-btn-border-radius: 14px;
+}
+
+.btn,
+.nav-link,
+.page-link,
+.dropdown-item,
+.list-group-item-action,
+.periodo-pill,
+.secciones a,
+[role="button"],
+summary,
+label.btn {
+    touch-action: manipulation; /* sin los 300 ms de espera al tocar */
+}
+
+.btn,
+.nav-link,
+.page-link,
+.periodo-pill,
+.secciones a,
+[role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.btn:active:not(:disabled):not(.disabled),
+.btn.active:active {
+    transform: scale(.97);
+}
+
+.btn-sm:active:not(:disabled):not(.disabled) {
+    transform: scale(.94);
+}
+
+.btn-close:active,
+.page-link:active,
+.periodo-pill:active,
+.secciones a:active {
+    transform: scale(.96);
+}
+
+.periodo-pill,
+.secciones a,
+.page-link {
+    transition:
+        color .15s ease,
+        background-color .15s ease,
+        border-color .15s ease,
+        box-shadow .15s ease,
+        transform .16s var(--alba-ease-out);
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: .5;
+}
+
+/* Paginación */
+.pagination {
+    --bs-pagination-border-radius: var(--alba-radio-control);
+    --bs-pagination-color: var(--alba-texto);
+    --bs-pagination-active-bg: var(--alba-rosa-claro);
+    --bs-pagination-active-border-color: var(--alba-rosa-claro);
+    --bs-pagination-focus-box-shadow: 0 0 0 4px var(--alba-rosa-foco);
+    gap: 4px;
+}
+
+.pagination .page-link {
+    border-radius: 9px !important;
+    border-color: transparent;
+    min-width: 36px;
+    text-align: center;
+}
+
+/* Etiquetas */
+.badge {
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+/* Avisos */
+.alert {
+    border-radius: 14px;
+    border-width: 1px;
+}
+
+/*
+|--------------------------------------------------------------------------
+| MENÚS DESPLEGABLES
+|--------------------------------------------------------------------------
+| Nacen desde el botón que los abre. Se usa la propiedad `scale` (no
+| `transform`) para no pelear con el posicionamiento de Popper.
+*/
+
+.dropdown-menu {
+    --bs-dropdown-border-radius: 14px;
+    --bs-dropdown-border-color: var(--alba-borde);
+    --bs-dropdown-padding-y: 6px;
+    --bs-dropdown-link-active-bg: var(--alba-rosa-claro);
+    --bs-dropdown-item-border-radius: 8px;
+    padding-left: 6px;
+    padding-right: 6px;
+    box-shadow: 0 2px 6px rgba(17, 24, 39, .05), 0 16px 40px rgba(17, 24, 39, .12);
+    transform-origin: top right;
+}
+
+.dropdown-item {
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .92rem;
+}
+
+.dropdown-menu.show {
+    animation: alba-menu-entra .18s var(--alba-ease-out);
+}
+
+@keyframes alba-menu-entra {
+    from {
+        opacity: 0;
+        scale: .96;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| MODALES (Bootstrap)
+|--------------------------------------------------------------------------
+| Aparecen creciendo un poco desde abajo y se van por el mismo camino.
+| El fondo se oscurece y se desenfoca: la tarea del modal es la única.
+*/
+
+.modal {
+    --bs-modal-border-radius: 20px;
+    --bs-modal-inner-border-radius: 19px;
+    --bs-modal-border-color: transparent;
+    --bs-modal-box-shadow: var(--alba-sombra-flotante);
+    --bs-modal-header-border-color: var(--alba-borde);
+    --bs-modal-footer-border-color: var(--alba-borde);
+}
+
+.modal-content {
+    box-shadow: var(--alba-sombra-flotante);
+}
+
+.modal.fade {
+    transition: opacity .22s ease;
+}
+
+.modal.fade .modal-dialog {
+    transform: translateY(14px) scale(.96);
+    transition: transform .32s var(--alba-ease-hoja);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+.modal.modal-static .modal-dialog {
+    transform: scale(1.015);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: #17131a;
+    --bs-backdrop-opacity: .38;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.modal-backdrop.fade {
+    transition: opacity .22s ease;
+}
+
+.modal-title {
+    font-weight: 700;
+    letter-spacing: -.012em;
+}
+
+/*
+|--------------------------------------------------------------------------
+| SWEETALERT2
+|--------------------------------------------------------------------------
+| Su animación de fábrica rebota (sobrepasa el tamaño y vuelve). Un aviso
+| que solo aparece no debería rebotar: lo cambiamos por una entrada suave.
+*/
+
+.swal2-popup {
+    border-radius: 22px !important;
+    font-family: inherit !important;
+    padding: 1.6em 1.4em 1.4em !important;
+    box-shadow: var(--alba-sombra-flotante);
+}
+
+.swal2-title {
+    letter-spacing: -.018em;
+    font-weight: 700 !important;
+}
+
+.swal2-html-container {
+    color: var(--alba-texto-suave) !important;
+    line-height: 1.5 !important;
+}
+
+.swal2-styled {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    transition: transform .16s var(--alba-ease-out), box-shadow .15s ease, background-color .15s ease !important;
+}
+
+.swal2-styled:active {
+    transform: scale(.97);
+}
+
+.swal2-styled:focus {
+    box-shadow: 0 0 0 4px var(--alba-rosa-foco) !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.swal2-show {
+    animation: alba-aviso-entra .3s var(--alba-ease-hoja) !important;
+}
+
+.swal2-hide {
+    animation: alba-aviso-sale .16s var(--alba-ease-in) forwards !important;
+}
+
+@keyframes alba-aviso-entra {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes alba-aviso-sale {
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(.97);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| ANIMACIONES REUTILIZABLES
+|--------------------------------------------------------------------------
+*/
+
+/* Una fila nueva entra desde arriba, sin rebote */
+.alba-fila-entra {
+    animation: alba-fila-entra .32s var(--alba-ease-out);
+}
+
+/* La fila que se quita se va por el mismo camino por el que llegó */
+.alba-fila-sale {
+    animation: alba-fila-sale .18s var(--alba-ease-in) forwards;
+    pointer-events: none;
+}
+
+@keyframes alba-fila-entra {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes alba-fila-sale {
+    to {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+/* Un toque de color cuando una fila existente cambia (p. ej. +1 unidad) */
+.alba-destello {
+    animation: alba-destello .7s ease-out;
+}
+
+@keyframes alba-destello {
+    from {
+        background-color: rgba(223, 95, 142, .14);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| TRANSICIONES ENTRE PÁGINAS
+|--------------------------------------------------------------------------
+| Navegadores modernos (Chrome/Edge 126+, Safari 18.2+): al cambiar de
+| página el menú y la barra superior se quedan quietos y solo el contenido
+| cambia, con un fundido corto. En los demás navegadores no pasa nada.
+*/
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: alba-pagina-sale .14s var(--alba-ease-in) both;
+}
+
+::view-transition-new(root) {
+    animation: alba-pagina-entra .26s var(--alba-ease-out) both;
+}
+
+::view-transition-group(*) {
+    animation-duration: .3s;
+    animation-timing-function: var(--alba-ease-hoja);
+}
+
+@keyframes alba-pagina-sale {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes alba-pagina-entra {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| CELULAR Y PANTALLAS TÁCTILES
+|--------------------------------------------------------------------------
+*/
+
+/* iOS acerca la página si el campo tiene letra menor a 16 px */
+@media (pointer: coarse) {
+    input.form-control,
+    textarea.form-control,
+    select.form-select,
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    h1, .h1 {
+        font-size: 1.55rem !important;
+    }
+
+    .table > :not(caption) > * > * {
+        padding: .65rem .6rem;
+    }
+
+    .modal-dialog {
+        margin: .75rem;
+    }
+
+    .swal2-popup {
+        width: calc(100% - 24px) !important;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| ACCESIBILIDAD
+|--------------------------------------------------------------------------
+*/
+
+/* Reducir movimiento: sin desplazamientos ni escalas, solo fundidos */
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+    }
+
+    .btn:active:not(:disabled):not(.disabled),
+    .btn-sm:active:not(:disabled):not(.disabled),
+    .page-link:active,
+    .periodo-pill:active,
+    .secciones a:active,
+    .swal2-styled:active {
+        transform: none;
+    }
+
+    .modal.fade .modal-dialog,
+    .modal.show .modal-dialog {
+        transform: none;
+        transition: none;
+    }
+
+    .dropdown-menu.show,
+    .alba-fila-entra,
+    .swal2-show {
+        animation: alba-solo-aparece .15s ease !important;
+    }
+
+    .alba-fila-sale,
+    .swal2-hide {
+        animation: alba-solo-desaparece .12s ease forwards !important;
+    }
+
+    @keyframes alba-solo-aparece {
+        from { opacity: 0; }
+    }
+
+    @keyframes alba-solo-desaparece {
+        to { opacity: 0; }
+    }
+}
+
+/* Reducir transparencia: superficies sólidas, sin desenfoque */
+@media (prefers-reduced-transparency: reduce) {
+    .modal-backdrop,
+    .swal2-container.swal2-backdrop-show {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Más contraste: bordes definidos */
+@media (prefers-contrast: more) {
+    :root {
+        --alba-borde: rgba(17, 24, 39, .3);
+        --bs-border-color: #9aa0a6;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #8a9097;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| MODO OSCURO
+|--------------------------------------------------------------------------
+| Se activa con data-bs-theme="dark" en <html> (botón de la barra superior).
+| Bootstrap ya oscurece sus componentes; aquí se ajusta la capa Alba y se
+| separan bien las superficies: página al fondo, tarjetas un poco más
+| claras, menús y modales todavía más arriba.
+*/
+
+:root[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --alba-rosa: #e27aa1;
+    --alba-rosa-claro: #e0679a;
+    --alba-rosa-foco: rgba(231, 111, 156, .28);
+    --alba-texto: #e7e5ea;
+    --alba-texto-suave: #9e9aa4;
+    --alba-borde: rgba(255, 255, 255, .08);
+    --alba-borde-fuerte: rgba(255, 255, 255, .14);
+    --alba-fondo: #141316;
+    --alba-superficie: #1e1c21;
+    --alba-superficie-alta: #252329;
+    --alba-sombra: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 20px rgba(0, 0, 0, .2);
+    --alba-sombra-flotante: 0 2px 6px rgba(0, 0, 0, .4), 0 24px 60px rgba(0, 0, 0, .55);
+
+    --bs-body-color: var(--alba-texto);
+    --bs-body-color-rgb: 231, 229, 234;
+    --bs-body-bg: var(--alba-fondo);
+    --bs-body-bg-rgb: 20, 19, 22;
+    --bs-emphasis-color: #fff;
+    --bs-secondary-color: rgba(231, 229, 234, .65);
+    --bs-tertiary-color: rgba(231, 229, 234, .45);
+    --bs-secondary-bg: #222026;
+    --bs-tertiary-bg: #1b191e;
+    --bs-border-color: #312e36;
+    --bs-border-color-translucent: rgba(255, 255, 255, .1);
+    --bs-link-color: #ec8fb2;
+    --bs-link-color-rgb: 236, 143, 178;
+    --bs-link-hover-color: #f4b3cb;
+    --bs-link-hover-color-rgb: 244, 179, 203;
+    --bs-heading-color: #f1eff3;
+}
+
+[data-bs-theme="dark"] body {
+    background: var(--alba-fondo);
+    color: var(--alba-texto);
+}
+
+[data-bs-theme="dark"] ::selection {
+    background: rgba(231, 111, 156, .35);
+}
+
+/* Superficies */
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: var(--alba-superficie);
+    --bs-card-color: var(--alba-texto);
+    --bs-card-cap-bg: transparent;
+}
+
+[data-bs-theme="dark"] .modal {
+    --bs-modal-bg: var(--alba-superficie-alta);
+    --bs-modal-color: var(--alba-texto);
+}
+
+[data-bs-theme="dark"] .modal-backdrop {
+    --bs-backdrop-bg: #000;
+    --bs-backdrop-opacity: .55;
+}
+
+[data-bs-theme="dark"] .dropdown-menu {
+    --bs-dropdown-bg: #29272d;
+    --bs-dropdown-color: var(--alba-texto);
+    --bs-dropdown-link-color: var(--alba-texto);
+    --bs-dropdown-link-hover-bg: rgba(255, 255, 255, .07);
+    --bs-dropdown-link-hover-color: #fff;
+    --bs-dropdown-divider-bg: rgba(255, 255, 255, .08);
+    --bs-dropdown-border-color: rgba(255, 255, 255, .08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3), 0 16px 40px rgba(0, 0, 0, .45);
+}
+
+/* Utilidades de Bootstrap que están fijas en claro */
+[data-bs-theme="dark"] .bg-white {
+    background-color: var(--alba-superficie) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: #1b191e !important;
+}
+
+[data-bs-theme="dark"] .text-dark,
+[data-bs-theme="dark"] .text-black {
+    color: var(--alba-texto) !important;
+}
+
+[data-bs-theme="dark"] .text-muted,
+[data-bs-theme="dark"] .text-body-secondary {
+    color: var(--alba-texto-suave) !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+    color: #a9a5ae !important;
+}
+
+[data-bs-theme="dark"] .text-primary {
+    color: #ec8fb2 !important;
+}
+
+[data-bs-theme="dark"] .text-success {
+    color: #5fcf94 !important;
+}
+
+[data-bs-theme="dark"] .text-danger {
+    color: #f08a8a !important;
+}
+
+[data-bs-theme="dark"] .text-warning-emphasis {
+    color: #f0c674 !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom {
+    border-color: var(--bs-border-color) !important;
+}
+
+[data-bs-theme="dark"] .btn-light {
+    --bs-btn-bg: #29272d;
+    --bs-btn-border-color: #34313a;
+    --bs-btn-color: var(--alba-texto);
+    --bs-btn-hover-bg: #322f37;
+    --bs-btn-hover-border-color: #3c3942;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #37343c;
+    --bs-btn-active-color: #fff;
+}
+
+[data-bs-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: #d9d6dd;
+    --bs-btn-border-color: #4a4650;
+    --bs-btn-hover-bg: #d9d6dd;
+    --bs-btn-hover-color: #141316;
+    --bs-btn-hover-border-color: #d9d6dd;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #b4b0b9;
+    --bs-btn-border-color: #47434d;
+    --bs-btn-hover-bg: #34313a;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-border-color: #4f4b56;
+}
+
+/* Tablas */
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--alba-texto);
+    --bs-table-border-color: #2c2a30;
+    --bs-table-hover-bg: rgba(231, 111, 156, .06);
+    --bs-table-hover-color: var(--alba-texto);
+    --bs-table-striped-bg: rgba(255, 255, 255, .025);
+    --bs-table-striped-color: var(--alba-texto);
+}
+
+[data-bs-theme="dark"] .table > thead > tr > th,
+[data-bs-theme="dark"] .table > thead > tr > td {
+    color: #8f8b95;
+    border-bottom-color: #34313a;
+}
+
+[data-bs-theme="dark"] .table-light,
+[data-bs-theme="dark"] .table > thead.table-light > tr > th {
+    --bs-table-bg: #1b191e;
+    --bs-table-color: #8f8b95;
+    --bs-table-border-color: #34313a;
+}
+
+/* Formularios */
+[data-bs-theme="dark"] .form-label {
+    color: #c2bec7;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #19171c;
+    border-color: #34313a;
+    color: var(--alba-texto);
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background-color: #1c1a1f;
+    border-color: #b3577e;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: #6f6b76;
+}
+
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-control[readonly],
+[data-bs-theme="dark"] .form-select:disabled {
+    background-color: #1f1d22;
+    color: #a19da6;
+}
+
+[data-bs-theme="dark"] .form-check-input {
+    background-color: #19171c;
+    border-color: #4a4650;
+}
+
+[data-bs-theme="dark"] .form-check-input:checked {
+    background-color: var(--alba-rosa-claro);
+    border-color: var(--alba-rosa-claro);
+}
+
+[data-bs-theme="dark"] .input-group-text {
+    background: #222026;
+    border-color: #34313a;
+    color: #a19da6;
+}
+
+/* Fechas y horas: el ícono del calendario en claro sobre oscuro */
+[data-bs-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(.85);
+}
+
+/* Avisos: tonos apagados para no encandilar */
+[data-bs-theme="dark"] .alert-success {
+    --bs-alert-bg: #16271e;
+    --bs-alert-border-color: #23402f;
+    --bs-alert-color: #8fd9ae;
+}
+
+[data-bs-theme="dark"] .alert-danger {
+    --bs-alert-bg: #2c1a1b;
+    --bs-alert-border-color: #4a2a2c;
+    --bs-alert-color: #f0a3a3;
+}
+
+[data-bs-theme="dark"] .alert-warning {
+    --bs-alert-bg: #2b2414;
+    --bs-alert-border-color: #4a3d1e;
+    --bs-alert-color: #f0cd84;
+}
+
+[data-bs-theme="dark"] .alert-info {
+    --bs-alert-bg: #162530;
+    --bs-alert-border-color: #23394a;
+    --bs-alert-color: #8ec9ee;
+}
+
+/* Paginación */
+[data-bs-theme="dark"] .pagination {
+    --bs-pagination-bg: transparent;
+    --bs-pagination-color: var(--alba-texto);
+    --bs-pagination-hover-bg: rgba(255, 255, 255, .07);
+    --bs-pagination-hover-color: #fff;
+    --bs-pagination-disabled-bg: transparent;
+    --bs-pagination-disabled-color: #5f5b65;
+}
+
+/* SweetAlert2 */
+[data-bs-theme="dark"] .swal2-popup {
+    background: var(--alba-superficie-alta) !important;
+    color: var(--alba-texto) !important;
+}
+
+[data-bs-theme="dark"] .swal2-title {
+    color: #f1eff3 !important;
+}
+
+[data-bs-theme="dark"] .swal2-html-container {
+    color: #a9a5ae !important;
+}
+
+[data-bs-theme="dark"] .swal2-input,
+[data-bs-theme="dark"] .swal2-textarea,
+[data-bs-theme="dark"] .swal2-select {
+    background: #19171c !important;
+    border-color: #34313a !important;
+    color: var(--alba-texto) !important;
+}
+
+[data-bs-theme="dark"] .swal2-icon.swal2-success [class^="swal2-success-circular-line"],
+[data-bs-theme="dark"] .swal2-icon.swal2-success .swal2-success-fix {
+    background-color: transparent !important;
+}
+
+[data-bs-theme="dark"] .swal2-container.swal2-backdrop-show {
+    background: rgba(0, 0, 0, .55) !important;
+}
+
+/* Animación de "destello" con tono que se vea sobre oscuro */
+[data-bs-theme="dark"] .alba-destello {
+    animation-name: alba-destello-oscuro;
+}
+
+@keyframes alba-destello-oscuro {
+    from {
+        background-color: rgba(231, 111, 156, .22);
+    }
+}
+
+/* FullCalendar (calendario del dashboard) */
+[data-bs-theme="dark"] .fc {
+    --fc-page-bg-color: var(--alba-superficie);
+    --fc-neutral-bg-color: #1b191e;
+    --fc-neutral-text-color: #9e9aa4;
+    --fc-border-color: #312e36;
+    --fc-today-bg-color: rgba(231, 111, 156, .12);
+    --fc-list-event-hover-bg-color: rgba(255, 255, 255, .05);
+    --fc-highlight-color: rgba(231, 111, 156, .15);
+    --fc-non-business-color: rgba(255, 255, 255, .02);
+}
+
+[data-bs-theme="dark"] .fc .fc-col-header-cell,
+[data-bs-theme="dark"] .fc th {
+    background: #1b191e;
+}
+
+[data-bs-theme="dark"] .fc .fc-col-header-cell-cushion {
+    color: #a19da6;
+}
+
+[data-bs-theme="dark"] .fc .fc-day-other .fc-daygrid-day-number {
+    opacity: .45;
+}
+
+
+/* Patrón de colores en modo oscuro */
+:root[data-bs-theme="dark"] {
+    --bs-primary: #e0679a;
+    --bs-primary-rgb: 224, 103, 154;
+    --bs-primary-text-emphasis: #f0a6c2;
+    --bs-primary-bg-subtle: #3a2430;
+    --bs-primary-border-subtle: #5a3446;
+
+    --alba-verde: #5fcf94;
+    --alba-verde-suave: #16271e;
+    --alba-verde-borde: #23402f;
+    --alba-rojo: #f0a3a3;
+    --alba-rojo-suave: #2c1a1b;
+    --alba-rojo-borde: #4a2a2c;
+    --alba-ambar: #f0cd84;
+    --alba-ambar-suave: #2b2414;
+    --alba-ambar-borde: #4a3d1e;
+    --alba-rosa-suave: #2a1d23;
+    --alba-rosa-borde: #47333a;
+    --alba-rosa-icono: #3d2730;
+    --alba-gris: #b4b0b9;
+    --alba-gris-suave: #232126;
+    --alba-gris-borde: #34313a;
+}
+
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-bg: #c94775;
+    --bs-btn-border-color: #c94775;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #ec8fb2;
+    --bs-btn-border-color: #6b3a4e;
+}
+
+[data-bs-theme="dark"] .btn-outline-success {
+    --bs-btn-color: #5fcf94;
+    --bs-btn-border-color: #2c5a41;
+    --bs-btn-hover-color: #fff;
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: #f0a3a3;
+    --bs-btn-border-color: #5e3335;
+    --bs-btn-hover-color: #fff;
+}
+
+[data-bs-theme="dark"] .alba-encabezado {
+    background: linear-gradient(135deg, #211f24, var(--alba-rosa-suave));
+    box-shadow: none;
+}
