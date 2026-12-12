@@ -53,6 +53,16 @@ class Cita extends Model
         )->isPast();
     }
     
+    /*
+     * Saldos pendientes: citas que ya pasaron, no se cancelaron y todavía deben dinero.
+     */
+    public function scopeSaldosPendientes($query)
+    {
+        return $query->where('estado', 'Pendiente')
+            ->where('saldo_pendiente', '>', 0)
+            ->whereRaw('TIMESTAMP(fecha_cita, hora) < NOW()');
+    }
+
     public function pagos()
     {
         return $this->hasMany(CitaPago::class)

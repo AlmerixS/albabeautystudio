@@ -127,10 +127,10 @@
                 </div>
 
                 <div class="col-6 col-md-3">
-                    <a href="{{ route('citas.canceladas') }}"
-                       class="btn btn-outline-danger w-100">
-                        <i class="fas fa-ban"></i>
-                        <span>Canceladas</span>
+                    <a href="{{ route('citas.historialGeneral') }}"
+                       class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-box-archive"></i>
+                        <span>Historial</span>
                     </a>
                 </div>
             </div>

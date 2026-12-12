@@ -121,7 +121,9 @@ Route::middleware('auth')->group(function () {
     // Historial general de todas las citas (va antes de /citas/{cita})
     Route::get('/citas/historial', [CitaController::class, 'historialGeneral'])->name('citas.historialGeneral');
     Route::get('/citas/historial/{cliente}', [CitaController::class, 'historial'])->name('citas.historial');
-    Route::get('/citas/pasadas', [CitaController::class, 'pasadas'])->name('citas.pasadas');
+    Route::get('/citas/saldos-pendientes', [CitaController::class, 'saldosPendientes'])->name('citas.saldos');
+    Route::redirect('/citas/pasadas', '/citas/saldos-pendientes');
+    // Las canceladas se ven en el historial (de cada clienta y general)
     Route::get('/citas/canceladas', [CitaController::class, 'verCanceladas'])->name('citas.canceladas');
     Route::get('/citas/pagadas', [CitaController::class, 'verPagadas'])->name('citas.verPagadas');
     Route::get('/citas/{id}/edit', [CitaController::class, 'edit'])->name('citas.edit');

@@ -151,7 +151,7 @@
             <div class="pie"><span class="estado estado-pendiente">Pendiente</span></div>
         </a>
         <a href="{{ $urlFiltro('vencidas') }}" class="{{ $filtro === 'vencidas' ? 'activo' : '' }}">
-            <small>Fecha pasada sin pagar</small>
+            <small>Saldos pendientes</small>
             <strong>{{ (int) $resumen->vencidas }}</strong>
             <div class="pie">Por cobrar {{ $L($resumen->por_cobrar) }}</div>
         </a>
@@ -239,10 +239,14 @@
                                         <div class="hora">{{ \Illuminate\Support\Str::substr($cita->hora, 0, 5) }}</div>
                                     </td>
                                     <td>
-                                        <div class="fw-semibold">{{ $cita->nombre_cliente }}</div>
-                                        @unless($cita->cliente_id)
-                                            <small class="text-muted">No registrada</small>
-                                        @endunless
+                                        @if($cita->cliente_id)
+                                            <a href="{{ route('citas.historial', $cita->cliente_id) }}" class="fw-semibold text-reset" title="Ver su historial">
+                                                {{ $cita->nombre_cliente }}
+                                            </a>
+                                        @else
+                                            <div class="fw-semibold">{{ $cita->nombre_cliente }}</div>
+                                            <small class="text-muted">Cliente general</small>
+                                        @endif
                                     </td>
                                     <td class="servicio">
                                         <div class="text-truncate">{{ $cita->zonas }}</div>

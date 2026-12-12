@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 
-@section('title', 'Citas de fecha pasada')
+@section('title', 'Saldos pendientes')
 
 
 @section('content')
@@ -42,6 +42,29 @@
     .buscador-citas {
         border-radius: 12px;
     }
+
+    .saldo-total {
+        background: var(--alba-rojo-suave);
+        border: 1px solid var(--alba-rojo-borde);
+        border-radius: 14px;
+        padding: 10px 16px;
+        min-width: 190px;
+    }
+
+    .saldo-total small,
+    .saldo-total span {
+        display: block;
+        font-size: 12px;
+        color: var(--bs-secondary-color);
+    }
+
+    .saldo-total strong {
+        display: block;
+        font-size: 1.35rem;
+        color: var(--alba-rojo);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -.01em;
+    }
 </style>
 
 <style>
@@ -71,19 +94,20 @@
                         </div>
 
                         <div>
-                            <h3 class="mb-1">Citas con fecha pasada</h3>
+                            <h3 class="mb-1">Saldos pendientes</h3>
                             <p class="mb-0 text-muted">
-                                Citas que siguen pendientes, pero cuya fecha y hora ya pasaron.
+                                Citas que ya pasaron pero todavía deben dinero.
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-md-5 text-md-end">
-                    <a href="{{ route('citas.index') }}" class="btn btn-outline-primary">
-                        <i class="fa-solid fa-calendar-check me-1"></i>
-                        Citas activas
-                    </a>
+                    <div class="saldo-total d-inline-block text-start">
+                        <small>Por cobrar</small>
+                        <strong>L. {{ number_format($totalPorCobrar, 2) }}</strong>
+                        <span>{{ $totalCuentas }} {{ $totalCuentas === 1 ? 'cuenta' : 'cuentas' }}</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -91,7 +115,7 @@
         {{-- Buscador --}}
         <div class="card border-0 shadow-sm buscador-citas mb-4">
             <div class="card-body p-3">
-                <form action="{{ route('citas.pasadas') }}" method="GET">
+                <form action="{{ route('citas.saldos') }}" method="GET">
                     <div class="row g-2 align-items-center">
                         <div class="col-md-9">
                             <div class="input-group">
@@ -113,7 +137,7 @@
                             </button>
 
                             @if($buscar)
-                                <a href="{{ route('citas.pasadas') }}"
+                                <a href="{{ route('citas.saldos') }}"
                                    class="btn btn-outline-secondary"
                                    title="Limpiar búsqueda">
                                     <i class="fa-solid fa-xmark"></i>
@@ -135,7 +159,8 @@
                         : $cita->cliente_manual;
 
                     $abono = $cita->abono ?? 0;
-                    $saldo = $cita->precio - $abono;
+                    $saldo = $cita->saldo_pendiente;
+                    $dias = (int) $cita->fecha_cita->startOfDay()->diffInDays(today());
                 @endphp
 
                 <div class="col-12 col-md-6 col-xl-4 mb-4">
@@ -155,8 +180,8 @@
                                     </small>
                                 </div>
 
-                                <span class="estado estado-pendiente">
-                                    Pendiente
+                                <span class="estado estado-pendiente" title="Días desde la cita">
+                                    {{ $dias === 0 ? 'Hoy' : 'Hace ' . $dias . ($dias === 1 ? ' día' : ' días') }}
                                 </span>
                             </div>
                         </div>
@@ -170,20 +195,20 @@
                             <div class="detalle-cita mb-3">
                                 <p class="d-flex justify-content-between">
                                     <span class="text-muted">Precio</span>
-                                    <strong>Lps. {{ number_format($cita->precio, 2) }}</strong>
+                                    <strong>L. {{ number_format($cita->precio, 2) }}</strong>
                                 </p>
 
                                 <p class="d-flex justify-content-between">
                                     <span class="text-muted">Abono</span>
                                     <strong class="text-success">
-                                        Lps. {{ number_format($abono, 2) }}
+                                        L. {{ number_format($abono, 2) }}
                                     </strong>
                                 </p>
 
                                 <p class="d-flex justify-content-between">
                                     <span class="text-muted">Saldo pendiente</span>
                                     <strong class="{{ $saldo > 0 ? 'text-danger' : 'text-success' }}">
-                                        Lps. {{ number_format($saldo, 2) }}
+                                        L. {{ number_format($saldo, 2) }}
                                     </strong>
                                 </p>
                             </div>
@@ -203,15 +228,13 @@
                                         Abonar
                                     </a>
 
-                                    <a href="#"
-                                       class="btn btn-outline-secondary btn-sm"
-                                       onclick="mostrarHistorial(
-                                           {{ $cita->id }},
-                                           @json($cita->cliente_id)
-                                       )">
-                                        <i class="fa-solid fa-clock-rotate-left"></i>
-                                        Historial
-                                    </a>
+                                    @if($cita->cliente_id)
+                                        <a href="{{ route('citas.historial', $cita->cliente_id) }}"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            <i class="fa-solid fa-clock-rotate-left"></i>
+                                            Historial
+                                        </a>
+                                    @endif
 
                                     <a href="{{ route('citas.pdf', $cita->id) }}"
                                        target="_blank"
@@ -246,7 +269,7 @@
                         <div class="card-body text-center py-5">
                             <i class="fa-solid fa-calendar-check text-success fs-1 mb-3"></i>
 
-                            <h4>No hay citas pendientes con fecha pasada</h4>
+                            <h4>No hay saldos pendientes</h4>
 
                             @if($buscar)
                                 <p class="text-muted mb-3">
@@ -254,13 +277,13 @@
                                     <strong>"{{ $buscar }}"</strong>.
                                 </p>
 
-                                <a href="{{ route('citas.pasadas') }}"
+                                <a href="{{ route('citas.saldos') }}"
                                    class="btn btn-outline-secondary">
                                     Limpiar búsqueda
                                 </a>
                             @else
                                 <p class="text-muted mb-0">
-                                    Todas las citas pendientes están dentro de su fecha y hora programada.
+                                    Todas las citas que ya pasaron están pagadas.
                                 </p>
                             @endif
                         </div>

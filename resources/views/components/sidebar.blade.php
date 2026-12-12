@@ -5,6 +5,7 @@
     $usuario = Auth::user();
     $inicial = mb_strtoupper(mb_substr($usuario?->name ?? 'A', 0, 1));
     $pinAbierto = \App\Support\PinSeguridad::desbloqueado();
+    $saldosPendientes = $usuario ? \App\Models\Cita::saldosPendientes()->count() : 0;
 @endphp
 
 <style>
@@ -106,6 +107,36 @@
         user-select: none;
         -webkit-touch-callout: none;
         transition: background-color .18s ease, color .18s ease, transform .16s var(--alba-ease-out, ease-out);
+    }
+
+    /* Contador de saldos pendientes */
+    .sidebar-contador {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 0 !important;
+        margin-left: auto;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #c94775;
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 20px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* En el botón de Citas solo se ve cuando el submenú está cerrado */
+    .sidebar-toggle .sidebar-contador-cerrado {
+        margin-right: 8px;
+        transition: opacity .18s ease;
+    }
+
+    .sidebar-toggle[aria-expanded="true"] .sidebar-contador-cerrado {
+        opacity: 0;
     }
 
     /* Candado de las secciones que piden PIN */
@@ -316,6 +347,9 @@
                     data-bs-target="#submenuCitas"
                     aria-expanded="{{ $citasAbierto ? 'true' : 'false' }}">
                 <span><i class="fa-solid fa-calendar-days"></i> Citas</span>
+                @if($saldosPendientes > 0)
+                    <span class="sidebar-contador sidebar-contador-cerrado" title="{{ $saldosPendientes }} saldos pendientes">{{ $saldosPendientes }}</span>
+                @endif
                 <i class="fa-solid fa-chevron-down submenu-arrow"></i>
             </button>
 
@@ -328,9 +362,12 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('citas.pasadas') }}"
-                           class="{{ request()->routeIs('citas.pasadas') ? 'active' : '' }}">
-                            <i class="fa-solid fa-clock-rotate-left"></i> Fecha pasada
+                        <a href="{{ route('citas.saldos') }}"
+                           class="d-flex align-items-center gap-1 {{ request()->routeIs('citas.saldos') ? 'active' : '' }}">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> Saldos pendientes
+                            @if($saldosPendientes > 0)
+                                <span class="sidebar-contador" title="Cuentas por cobrar">{{ $saldosPendientes }}</span>
+                            @endif
                         </a>
                     </li>
                     <li>

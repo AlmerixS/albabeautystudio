@@ -41,13 +41,14 @@ class CitaController extends Controller
     }
 
 
-    public function pasadas(Request $request)
+    /*
+     * Saldos pendientes: citas que ya pasaron pero todavía deben dinero.
+     */
+    public function saldosPendientes(Request $request)
     {
-        $buscar = trim($request->input('buscar'));
+        $buscar = trim((string) $request->input('buscar'));
 
-        $citas = Cita::with('cliente')
-            ->where('estado', 'Pendiente')
-            ->whereRaw('TIMESTAMP(fecha_cita, hora) < NOW()')
+        $consulta = Cita::saldosPendientes()
             ->when($buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->whereHas('cliente', function ($cliente) use ($buscar) {
@@ -57,13 +58,19 @@ class CitaController extends Controller
                     ->orWhere('cliente_manual', 'LIKE', "%{$buscar}%")
                     ->orWhere('zonas', 'LIKE', "%{$buscar}%");
                 });
-            })
+            });
+
+        $totalPorCobrar = (clone $consulta)->sum('saldo_pendiente');
+        $totalCuentas = (clone $consulta)->count();
+
+        $citas = $consulta
+            ->with('cliente')
             ->orderByDesc('fecha_cita')
             ->orderByDesc('hora')
             ->paginate(12)
             ->withQueryString();
 
-        return view('citas.pasadas', compact('citas', 'buscar'));
+        return view('citas.saldos', compact('citas', 'buscar', 'totalPorCobrar', 'totalCuentas'));
     }
 
     /**
@@ -433,12 +440,13 @@ class CitaController extends Controller
         return view('citas.completadas', compact('citas', 'buscar'));
     }
 
-    public function verCanceladas(Request $request)
+    /*
+     * Las canceladas ya no tienen lista propia: se ven en el historial de cada
+     * clienta y en el historial general.
+     */
+    public function verCanceladas()
     {
-        $buscar = trim((string) $request->input('buscar'));
-        $citas = $this->citasPorEstado('Cancelada', $buscar);
-
-        return view('citas.canceladas', compact('citas', 'buscar'));
+        return redirect()->route('citas.historialGeneral', ['estado' => 'canceladas']);
     }
 
     /**
@@ -473,7 +481,7 @@ class CitaController extends Controller
     public const FILTROS_HISTORIAL = [
         'todas' => 'Todas',
         'proximas' => 'Pendientes próximas',
-        'vencidas' => 'Fecha pasada sin pagar',
+        'vencidas' => 'Saldos pendientes',
         'pagadas' => 'Pagadas',
         'canceladas' => 'Canceladas',
     ];
@@ -754,34 +762,59 @@ class CitaController extends Controller
         return view('citas.nueva_cliente', compact('cliente'));
     }
 
+    /*
+     * Historial de una clienta registrada, separado en pendientes (próximas),
+     * realizadas (la fecha ya pasó) y canceladas.
+     */
     public function historial(Request $request, $cliente)
     {
-        $buscar = trim($request->input('buscar'));
+        $buscar = trim((string) $request->input('buscar'));
 
         $clienteModel = Cliente::findOrFail($cliente);
 
-        $citas = Cita::where('cliente_id', $cliente)
+        $citas = Cita::where('cliente_id', $clienteModel->id)
             ->when($buscar, function ($query, $buscar) {
-
                 $query->where(function ($q) use ($buscar) {
-
                     $q->where('zonas', 'LIKE', "%{$buscar}%")
-                    ->orWhere('fecha_cita', 'LIKE', "%{$buscar}%")
-                    ->orWhere('estado', 'LIKE', "%{$buscar}%");
-
+                        ->orWhere('tratamiento', 'LIKE', "%{$buscar}%")
+                        ->orWhere('observaciones', 'LIKE', "%{$buscar}%");
                 });
-
             })
-            ->orderBy('fecha_cita', 'desc')
-            ->orderBy('hora', 'desc')
+            ->orderByDesc('fecha_cita')
+            ->orderByDesc('hora')
             ->get();
 
+        [$canceladas, $activas] = $citas->partition(fn ($cita) => $cita->estado === 'Cancelada');
+        [$realizadas, $pendientes] = $activas->partition(fn ($cita) => $cita->fechaYaPaso());
+
+        $grupos = [
+            'pendientes' => $pendientes->sortBy(fn ($c) => $c->getRawOriginal('fecha_cita') . ' ' . $c->hora)->values(),
+            'realizadas' => $realizadas->values(),
+            'canceladas' => $canceladas->values(),
+        ];
+
+        // Pestaña abierta: la que pidió, o la primera que tenga citas
+        $pestana = $request->input('pestana');
+        if (! array_key_exists($pestana, $grupos)) {
+            $pestana = collect($grupos)->search(fn ($grupo) => $grupo->isNotEmpty()) ?: 'pendientes';
+        }
+
+        $resumen = [
+            'total' => $activas->count(),
+            'pagado' => $activas->sum('abono'),
+            // Debe: solo citas que ya pasaron (igual que en Saldos pendientes)
+            'debe' => $realizadas->where('estado', 'Pendiente')->sum('saldo_pendiente'),
+            'por_pagar' => $grupos['pendientes']->where('estado', 'Pendiente')->sum('saldo_pendiente'),
+            'ultima' => $realizadas->first()?->fecha_cita,
+            'proxima' => $grupos['pendientes']->first()?->fecha_cita,
+        ];
+
         return view('citas.historial', compact(
-            'citas',
             'clienteModel',
-            'buscar'
+            'buscar',
+            'grupos',
+            'pestana',
+            'resumen'
         ));
     }
-
-    
 }

@@ -194,14 +194,23 @@
 
                                 <div>
                                     <h5 class="mb-0 fw-bold">{{ $nombreCompleto }}</h5>
-                                    <small class="text-muted">Cliente registrado</small>
+                                    <small class="text-muted">
+                                        {{ $clientere->citas_activas }} {{ $clientere->citas_activas == 1 ? 'cita' : 'citas' }}
+                                    </small>
                                 </div>
                             </div>
 
-                            <span class="estado estado-activo">
-                                <i class="fa-solid fa-circle-check me-1"></i>
-                                Activo
-                            </span>
+                            @if($clientere->debe > 0)
+                                <a href="{{ route('citas.historial', ['cliente' => $clientere->id, 'pestana' => 'realizadas']) }}"
+                                   class="estado estado-cancelada text-decoration-none" title="Saldo pendiente de citas que ya pasaron">
+                                    Debe L. {{ number_format($clientere->debe, 2) }}
+                                </a>
+                            @else
+                                <span class="estado estado-activo">
+                                    <i class="fa-solid fa-circle-check me-1"></i>
+                                    Activo
+                                </span>
+                            @endif
                         </div>
                     </div>
 
@@ -240,6 +249,12 @@
                                    class="btn btn-outline-primary btn-sm">
                                     <i class="fa-solid fa-heart-circle-plus"></i>
                                     Nueva cita
+                                </a>
+
+                                <a href="{{ route('citas.historial', $clientere->id) }}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    Historial
                                 </a>
 
                                 <a href="https://wa.me/{{ $telefonoWhatsApp }}"

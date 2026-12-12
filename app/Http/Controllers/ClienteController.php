@@ -14,7 +14,11 @@ class ClienteController extends Controller
      */
     public function index()
     {
-        $clientes = Cliente::all();
+        // Cuántas citas tiene y cuánto debe de citas que ya pasaron
+        $clientes = Cliente::withCount(['citas as citas_activas' => fn ($q) => $q->where('estado', '<>', 'Cancelada')])
+            ->withSum(['citas as debe' => fn ($q) => $q->saldosPendientes()], 'saldo_pendiente')
+            ->get();
+
         return view('clientes.index', compact('clientes'));
     }
 
